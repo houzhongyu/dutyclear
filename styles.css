@@ -267,6 +267,7 @@ h3 {
 }
 
 /* Sections & Cards */
+section[id] { scroll-margin-top: 84px; }
 .section-band { padding: 48px 0; }
 .section-alt { background: var(--surface-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .section-head { margin-bottom: 22px; }
