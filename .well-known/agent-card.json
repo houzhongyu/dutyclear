@@ -1,0 +1,44 @@
+{
+  "name": "DutyClear",
+  "description": "Privacy-first cross-border landed-cost, 2026 HS-6 tariff, de minimis, and SHA-256 customs clearance desk (Open Agentic Web MVP Profile 0.3).",
+  "url": "https://houzhongyu.github.io/dutyclear/",
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "documentationUrl": "https://github.com/houzhongyu/dutyclear",
+  "provider": {
+    "organization": "DutyClear Open Agentic Web Project",
+    "url": "https://github.com/houzhongyu/dutyclear"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "lookup_hs_schedule",
+      "name": "HS-6 Tariff Schedule Lookup",
+      "description": "Search 24 verified HS-6 product headings with 2026 MFN duty rates, US CN surcharge rates, and statutory citations."
+    },
+    {
+      "id": "compute_landed_cost",
+      "name": "Deterministic Landed-Cost & Margin Calculator",
+      "description": "Compute exact FOB, CIF, de minimis eligibility, MFN + surcharge duty, VAT/GST compounding, brokerage/MPF fees, and unit margin."
+    },
+    {
+      "id": "compare_corridors",
+      "name": "6-Corridor Landed-Cost Comparison",
+      "description": "Compare landed cost and de minimis status across US, EU, UK, JP, CA, and AU sorted cheapest first."
+    }
+  ],
+  "extensions": {
+    "open_agentic_web": {
+      "profile": "0.3",
+      "manifest": "https://houzhongyu.github.io/dutyclear/agent-manifest.json",
+      "network": "https://houzhongyu.github.io/dutyclear/dutyclear_desk",
+      "bridge": "https://houzhongyu.github.io/dutyclear/bridge/action-bridge.html"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "dutyclear_desk",
+      "front_man": "dutyclear_advisor",
+      "aliases": [
+        "dutyclear_desk",
+        "dutyclear_advisor"
+      ],
+      "url": "dutyclear_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

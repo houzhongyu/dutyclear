@@ -1,0 +1,89 @@
+{
+  "brand": "DutyClear Customs & Landed-Cost Assistant",
+  "networks": [
+    {
+      "name": "dutyclear_desk",
+      "front_man": "dutyclear_advisor",
+      "hocon": "./dutyclear_desk.network.json",
+      "description": "Look up 2026 HS-6 tariff rates, compute landed costs and margins across US, EU, UK, JP, CA and AU, check consumer recalls or localize customs notes via peer sites, and seal SHA-256 clearance dossiers.",
+      "tags": [
+        "agentified-website",
+        "cross-border-trade",
+        "customs-tariffs",
+        "landed-cost",
+        "privacy-first"
+      ],
+      "sample_queries": [
+        "What is the landed cost and margin for 25 Bluetooth earbuds from China to the US at $16.50 FOB, $58 freight, $6.50 insurance, retailing at $49?",
+        "Compare landed costs across US, EU, UK, JP, CA and AU for 12 ceramic coffee mugs from Japan at 9.50 EUR each.",
+        "Update my workbench draft to 4 baby strollers from China to Canada at $92 each with $85 freight and $239 retail price.",
+        "Seal my current shipment draft as a SHA-256 clearance dossier under shipper reference PO-2026-041.",
+        "Before importing foldable baby strollers to Canada, ask Recalled? whether foldable travel strollers have active CPSC or Health Canada recalls.",
+        "Can you file my formal CBP customs entry and pay the import duties directly?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://chen931222.github.io",
+    "https://lingo-bridge-271272218381.us-central1.run.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the verified partner sites in allowed_peers (Recalled? and Lingo Bridge) after explicit visitor consent, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "dutyclear_desk",
+    "front_man": "dutyclear_advisor",
+    "available": false,
+    "reason": "This is a static Open Agentic Web bundle; cross-origin peers invoke the four public read-only calculations directly through bridge/action-bridge.html."
+  },
+  "theme": {
+    "primary": "#0f4c5c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "dutyclear_desk",
+        "front_man": "dutyclear_advisor",
+        "aliases": [
+          "dutyclear_desk",
+          "dutyclear_advisor"
+        ],
+        "url": "dutyclear_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "lookup_hs_schedule",
+      "compute_landed_cost",
+      "compare_corridors",
+      "update_shipment_draft",
+      "seal_clearance_dossier"
+    ]
+  }
+}

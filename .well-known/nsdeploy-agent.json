@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "dutyclear_desk",
+  "front_man": "dutyclear_advisor",
+  "available": false,
+  "reason": "This is a static Open Agentic Web bundle; cross-origin peers invoke the four public read-only calculations directly through bridge/action-bridge.html."
+}

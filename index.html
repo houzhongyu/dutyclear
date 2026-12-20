@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DutyClear — Cross-Border Landed-Cost &amp; Customs Clearance Desk</title>
+  <meta name="description" content="Calculate deterministic 2026 import duties, de minimis thresholds, VAT/GST compounding, and unit margins across 6 corridors in your browser, with privacy-first peer recall checks and SHA-256 clearance dossiers.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./components/dutyclear-quote.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="DutyClear home">
+        <img src="./favicon.svg" alt="" width="32" height="32">
+        <span class="brand-name">DutyClear</span>
+        <span class="brand-tag">MVP Profile 0.3</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#workbench">Workbench</a>
+        <a href="#corridors">Corridors</a>
+        <a href="#privacy-vault">Privacy &amp; Seals</a>
+        <a href="#assistant">Assistant</a>
+        <a href="#federation">Peers &amp; Embed</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Open Agentic Web · Cross-Border Customs Ledger</p>
+          <h1>Calculate exact landed costs across six import corridors before you ship</h1>
+          <p class="lead">
+            Run deterministic 2026 HS-6 duty, Section 301 surcharge, de minimis, and VAT/GST compounding math directly in your browser with zero AI key required. Keep supplier names and SKUs in browser-local <code>sly_data</code>, verify product recalls or localize customs descriptions with independent peer sites after explicit consent, and seal tamper-evident SHA-256 clearance dossiers.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#workbench">Calculate landed cost</a>
+            <a class="btn-outline" href="#assistant">Open agent assistant</a>
+          </div>
+          <dl class="hero-facts" aria-label="Supported schedule coverage">
+            <div>
+              <dt>Corridors</dt>
+              <dd class="mono">US · EU · UK · JP · CA · AU</dd>
+            </div>
+            <div>
+              <dt>Verified Schedule</dt>
+              <dd class="mono">24 HS-6 Headings · ECB FX</dd>
+            </div>
+            <div>
+              <dt>Peer Interop</dt>
+              <dd class="mono">4 Shared Bridge Reads · 2 Live Peers</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="hero-sheet" aria-label="Live shipment snapshot">
+          <div class="sheet-head">
+            <span class="mono">LIVE LEDGER SNAPSHOT</span>
+            <span id="draft-version-badge" class="pill mono">v1</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Landed Cost</span>
+              <strong id="kpi-landed-total" class="kpi-value mono">$0.00</strong>
+              <span id="kpi-landed-unit" class="kpi-sub mono">$0.00 / unit</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Duty + Import Tax</span>
+              <strong id="kpi-duty-tax" class="kpi-value mono">$0.00 + $0.00</strong>
+              <span id="kpi-overhead" class="kpi-sub mono">0% of FOB</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">De Minimis Status</span>
+              <strong id="kpi-deminimis" class="kpi-value kpi-sm mono">—</strong>
+              <span id="kpi-entry-mode" class="kpi-sub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Projected Margin</span>
+              <strong id="kpi-margin" class="kpi-value kpi-sm mono">—</strong>
+              <span id="kpi-margin-health" class="kpi-sub">—</span>
+            </div>
+          </div>
+          <div class="fx-bar">
+            <span id="fx-status" class="mono">ECB Snapshot · 2026-12-18</span>
+            <button id="btn-refresh-fx" type="button" class="btn-secondary">Refresh live ECB FX</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="workbench" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Interactive Landed-Cost Workbench</h2>
+          <p>All calculations run deterministically in your browser with no AI key required. Pick a sample shipment or adjust any parameter below.</p>
+        </div>
+
+        <div id="preset-buttons" class="preset-row" role="group" aria-label="Sample shipment presets"></div>
+
+        <div class="workbench-grid">
+          <form id="shipment-form" class="card form-card" novalidate>
+            <h3>Shipment Parameters</h3>
+            <p id="workbench-error" class="error-line" role="alert"></p>
+
+            <div class="field-group">
+              <label for="field-hs">HS-6 Product Heading</label>
+              <select id="field-hs" name="hs"></select>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="field-origin">Origin Country</label>
+                <select id="field-origin" name="origin"></select>
+              </div>
+              <div class="field-group">
+                <label for="field-destination">Destination Corridor</label>
+                <select id="field-destination" name="destination"></select>
+              </div>
+            </div>
+
+            <div class="field-row-3">
+              <div class="field-group">
+                <label for="field-qty">Quantity</label>
+                <input id="field-qty" name="quantity" type="number" min="1" max="100000" step="1">
+              </div>
+              <div class="field-group">
+                <label for="field-unit-cost">Unit FOB Cost</label>
+                <input id="field-unit-cost" name="unitCost" type="number" min="0.01" max="1000000" step="0.01">
+              </div>
+              <div class="field-group">
+                <label for="field-currency">Currency</label>
+                <select id="field-currency" name="currency"></select>
+              </div>
+            </div>
+
+            <div class="field-row-3">
+              <div class="field-group">
+                <label for="field-freight">Freight Total</label>
+                <input id="field-freight" name="freight" type="number" min="0" max="1000000" step="0.01">
+              </div>
+              <div class="field-group">
+                <label for="field-insurance">Insurance</label>
+                <input id="field-insurance" name="insurance" type="number" min="0" max="1000000" step="0.01">
+              </div>
+              <div class="field-group">
+                <label for="field-retail">Target Retail / Unit</label>
+                <input id="field-retail" name="retailPrice" type="number" min="0.01" max="10000000" step="0.01" placeholder="Optional">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="field-note">Generic Product Description (safe for peer recall / translation checks)</label>
+              <input id="field-note" name="productNote" type="text" maxlength="140" placeholder="Generic product description without supplier name or SKU">
+            </div>
+
+            <button type="submit" class="btn-primary">Recalculate shipment</button>
+          </form>
+
+          <div class="card breakdown-card">
+            <h3>Cost Waterfall &amp; Statutory Basis</h3>
+            <p id="recall-watch-banner" class="notice-banner"></p>
+            <div id="waterfall-bars" class="waterfall" aria-label="Landed cost breakdown bars"></div>
+            <div class="citation-box">
+              <p id="deminimis-note" class="rule-note"></p>
+              <p id="citation-line" class="mono small-cite"></p>
+              <p id="statutory-note" class="muted small-cite">
+                Planning estimate from published 2026 MFN/Section 301 schedules and ECB reference rates; not binding customs advice or a formal CBP/TARIC/HMRC/CBSA/ABF customs entry.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="corridors" class="section-band section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Six-Corridor Comparison Matrix</h2>
+          <p>Same HS-6 shipment evaluated simultaneously across US, EU, UK, JP, CA, and AU — sorted from lowest to highest total landed cost.</p>
+        </div>
+        <div class="table-wrap card">
+          <table class="corridor-table">
+            <thead>
+              <tr>
+                <th scope="col">Corridor</th>
+                <th scope="col">De Minimis Status</th>
+                <th scope="col">Duty Rate</th>
+                <th scope="col">VAT / GST</th>
+                <th scope="col">Total Duty</th>
+                <th scope="col">Import Tax</th>
+                <th scope="col">Landed Total</th>
+                <th scope="col">Net Margin</th>
+              </tr>
+            </thead>
+            <tbody id="corridor-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy-vault" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Browser-Local Privacy Vault &amp; SHA-256 Clearance Dossiers</h2>
+          <p>Sensitive commercial fields stay inside browser memory and deny-by-default <code>sly_data</code>; seal finalized quotes into tamper-evident SHA-256 receipts.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Commercial Privacy Vault (<code>sly_data</code>)</h3>
+            <p class="muted">Enter your supplier name or internal SKU here for your own record. DutyClear keeps them out of peer calls, sealed digests, and assistant prompts.</p>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="vault-supplier">Supplier Name (local only)</label>
+                <input id="vault-supplier" type="text" maxlength="64" placeholder="e.g. Shenzhen Acoustic Works Ltd">
+              </div>
+              <div class="field-group">
+                <label for="vault-sku">Internal SKU (local only)</label>
+                <input id="vault-sku" type="text" maxlength="40" placeholder="e.g. SKU-ANC-2026-B">
+              </div>
+            </div>
+            <div class="shield-box">
+              <p class="shield-title">Locked in Browser Memory (never sent to peer sites)</p>
+              <p id="egress-local-list" class="mono small-cite"></p>
+              <p class="shield-title">Outgoing Peer Payload Preview (after your Consent Card)</p>
+              <p id="egress-peer-preview" class="mono small-cite"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Seal Tamper-Evident Clearance Dossier</h3>
+            <form id="seal-form" class="seal-form" novalidate>
+              <p id="seal-error" class="error-line" role="alert"></p>
+              <div class="field-group">
+                <label for="field-shipper-ref">Shipper Reference (2–60 chars)</label>
+                <input id="field-shipper-ref" type="text" minlength="2" maxlength="60" value="PO-2026-041" required>
+              </div>
+              <button type="submit" class="btn-primary">Seal SHA-256 dossier</button>
+            </form>
+            <div id="dossier-list" class="dossier-list" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistant" class="section-band section-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="assistant-heading">Ask DutyClear Assistant</h2>
+          <p>Ask our two-agent Open Agentic Web network (<code>dutyclear_advisor</code> + <code>clearance_sealer</code>) to look up tariffs, compare corridors, update your workbench draft, query peer sites after a Consent Card, or seal a confirmed SHA-256 dossier.</p>
+          <p class="assistant-note">Your chat messages and the shipment data the assistant reads go to the LLM provider you choose in AI model settings below. Your private vault fields stay local, peer sites require your explicit approval on a Consent Card, and irreversible dossier sealing requires your confirmation dialog.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the DutyClear workbench above directly.</p>
+        </div>
+
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="federation" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Interconnected Peer Sites &amp; Reusable Embed Component</h2>
+          <p>DutyClear composes live with independent Open Agentic Websites across origins and exposes four public read-only calculations to any calling agent via its action bridge.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Verified Peer Networks (Closed Allowlist)</h3>
+            <ul class="peer-list">
+              <li>
+                <strong>Recalled?</strong> — U.S. CPSC &amp; Health Canada consumer product recall checker (3,339 official notices).
+                <div class="peer-links">
+                  <a id="partner-link-recalled" href="https://chen931222.github.io/recalled/" target="_blank" rel="noopener noreferrer">Visit Recalled? ↗</a>
+                  <span class="mono">Network: https://chen931222.github.io/recalled/recall_check</span>
+                </div>
+              </li>
+              <li>
+                <strong>Lingo Bridge</strong> — 8-language localization desk (Chinese ⇄ English, Japanese, German, French, Spanish).
+                <div class="peer-links">
+                  <a id="partner-link-lingo" href="https://lingo-bridge-271272218381.us-central1.run.app/" target="_blank" rel="noopener noreferrer">Visit Lingo Bridge ↗</a>
+                  <span class="mono">Network: https://lingo-bridge-271272218381.us-central1.run.app/lingo_bridge</span>
+                </div>
+              </li>
+            </ul>
+
+            <h3>Call DutyClear From Your Site</h3>
+            <p class="muted">Four stateless read-only actions (<code>get_desk_state</code>, <code>lookup_hs_schedule</code>, <code>compute_landed_cost</code>, <code>compare_corridors</code>) are shared via <code>bridge/action-bridge.html</code> with <code>callerOrigins: ["*"]</code>.</p>
+            <p class="mono small-cite">Manifest: <a href="./agent-manifest.json">./agent-manifest.json</a> · Network: <a href="./dutyclear_desk.network.json">./dutyclear_desk.network.json</a> · A2A Card: <a href="./.well-known/agent-card.json">./.well-known/agent-card.json</a></p>
+          </div>
+
+          <div class="card">
+            <h3>Reusable <code>&lt;dutyclear-quote&gt;</code> Web Component</h3>
+            <p class="muted">Any storefront or procurement agentic site can embed deterministic landed-cost estimates in two lines (MIT license, zero dependencies). Live preview synced to your workbench:</p>
+            <div class="widget-stage">
+              <dutyclear-quote id="live-component-demo" hs="8518.30" origin="CN" dest="US" qty="25" unit-cost="16.5" freight="58" insurance="6.5" currency="USD"></dutyclear-quote>
+            </div>
+            <pre class="code-snippet"><code>&lt;script type="module" src="https://houzhongyu.github.io/dutyclear/components/dutyclear-quote.js"&gt;&lt;/script&gt;
+&lt;dutyclear-quote hs="8518.30" origin="CN" dest="US" qty="25" unit-cost="16.5" freight="58" currency="USD"&gt;&lt;/dutyclear-quote&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>DutyClear</strong> · Open-source MIT · Open Agentic Web MVP Profile 0.3</p>
+      <p class="muted">FX reference data via European Central Bank / Frankfurter · Statutory schedules for planning estimates only.</p>
+    </div>
+  </footer>
+</body>
+</html>
